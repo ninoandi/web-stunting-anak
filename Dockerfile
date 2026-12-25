@@ -8,6 +8,8 @@ RUN npm ci
 
 COPY . .
 
+RUN mkdir -p /app/storage/uploads/learning-materials
+
 EXPOSE 3000
 
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]

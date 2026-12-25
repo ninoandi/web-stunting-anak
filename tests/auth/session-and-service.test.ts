@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { hashPassword } from "../../lib/auth/password";
 import {
+  getSessionSecret,
   signSessionToken,
   verifySessionToken,
 } from "../../lib/auth/session-token";
@@ -132,6 +133,43 @@ test("signSessionToken and verifySessionToken round-trip valid session and rejec
     { secret: TEST_SECRET, expiresInSeconds: -10 },
   );
   assert.equal(await verifySessionToken(expiredToken, TEST_SECRET), null);
+});
+
+test("getSessionSecret reads AUTH_SESSION_SECRET primarily and falls back to SESSION_SECRET", () => {
+  const prevAuthSecret = process.env.AUTH_SESSION_SECRET;
+  const prevLegacySecret = process.env.SESSION_SECRET;
+
+  try {
+    process.env.AUTH_SESSION_SECRET =
+      "auth-session-secret-primary-key-32-chars-minimum";
+    delete process.env.SESSION_SECRET;
+    assert.equal(
+      getSessionSecret(),
+      "auth-session-secret-primary-key-32-chars-minimum",
+    );
+
+    delete process.env.AUTH_SESSION_SECRET;
+    process.env.SESSION_SECRET =
+      "legacy-session-secret-fallback-32-chars-minimum";
+    assert.equal(
+      getSessionSecret(),
+      "legacy-session-secret-fallback-32-chars-minimum",
+    );
+
+    delete process.env.SESSION_SECRET;
+    assert.throws(() => getSessionSecret());
+  } finally {
+    if (prevAuthSecret === undefined) {
+      delete process.env.AUTH_SESSION_SECRET;
+    } else {
+      process.env.AUTH_SESSION_SECRET = prevAuthSecret;
+    }
+    if (prevLegacySecret === undefined) {
+      delete process.env.SESSION_SECRET;
+    } else {
+      process.env.SESSION_SECRET = prevLegacySecret;
+    }
+  }
 });
 
 test("AuthService.authenticate verifies credentials and strips passwordHash", async () => {

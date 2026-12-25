@@ -12,10 +12,12 @@ export type VerifiedSessionToken = {
 };
 
 export function getSessionSecret(): string {
-  const secret = process.env.SESSION_SECRET?.trim();
+  const secret =
+    process.env.AUTH_SESSION_SECRET?.trim() ||
+    process.env.SESSION_SECRET?.trim();
   if (!secret || secret.length < 32) {
     throw new Error(
-      "SESSION_SECRET wajib diatur di environment server dengan panjang minimal 32 karakter.",
+      "AUTH_SESSION_SECRET (atau SESSION_SECRET) wajib diatur di environment server dengan panjang minimal 32 karakter.",
     );
   }
 
