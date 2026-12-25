@@ -4,6 +4,10 @@ import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "@/lib/db/schema";
 import {
+  assessmentAnswers,
+  assessmentAttempts,
+  assessmentQuestions,
+  assessments,
   caseStudies,
   children,
   discussionMessages,
@@ -215,6 +219,73 @@ async function runSeed() {
         });
     }
 
+    for (const quiz of seedData.assessments) {
+      await database
+        .insert(assessments)
+        .values(quiz)
+        .onDuplicateKeyUpdate({
+          set: {
+            title: quiz.title,
+            description: quiz.description,
+            category: quiz.category,
+            durationMinutes: quiz.durationMinutes,
+            passingScore: quiz.passingScore,
+            status: quiz.status,
+            createdBy: quiz.createdBy,
+          },
+        });
+    }
+
+    for (const question of seedData.assessmentQuestions) {
+      await database
+        .insert(assessmentQuestions)
+        .values(question)
+        .onDuplicateKeyUpdate({
+          set: {
+            assessmentId: question.assessmentId,
+            orderIndex: question.orderIndex,
+            questionText: question.questionText,
+            optionA: question.optionA,
+            optionB: question.optionB,
+            optionC: question.optionC,
+            optionD: question.optionD,
+            correctOption: question.correctOption,
+            explanation: question.explanation,
+          },
+        });
+    }
+
+    for (const attempt of seedData.assessmentAttempts) {
+      await database
+        .insert(assessmentAttempts)
+        .values(attempt)
+        .onDuplicateKeyUpdate({
+          set: {
+            assessmentId: attempt.assessmentId,
+            studentId: attempt.studentId,
+            score: attempt.score,
+            correctCount: attempt.correctCount,
+            totalQuestions: attempt.totalQuestions,
+            passed: attempt.passed,
+            submittedAt: attempt.submittedAt,
+          },
+        });
+    }
+
+    for (const answer of seedData.assessmentAnswers) {
+      await database
+        .insert(assessmentAnswers)
+        .values(answer)
+        .onDuplicateKeyUpdate({
+          set: {
+            attemptId: answer.attemptId,
+            questionId: answer.questionId,
+            selectedOption: answer.selectedOption,
+            isCorrect: answer.isCorrect,
+          },
+        });
+    }
+
     console.log("Database seed StuntEdu berhasil dijalankan:");
     for (const account of seedData.users) {
       console.log(`- [${account.role}] ${account.email} (id: ${account.id})`);
@@ -239,6 +310,9 @@ async function runSeed() {
     );
     console.log(
       `- Ruang diskusi awal tersinkronisasi: ${seedData.discussionRooms.length} ruang (${seedData.discussionMessages.length} pesan)`,
+    );
+    console.log(
+      `- Evaluasi pembelajaran awal tersinkronisasi: ${seedData.assessments.length} kuis (${seedData.assessmentQuestions.length} soal, ${seedData.assessmentAttempts.length} riwayat pengerjaan)`,
     );
   } finally {
     await pool.end();

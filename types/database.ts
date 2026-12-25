@@ -2,6 +2,10 @@ import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import type {
   aiConversations,
   aiMessages,
+  assessmentAnswers,
+  assessmentAttempts,
+  assessmentQuestions,
+  assessments,
   caseStudies,
   children,
   discussionMessages,
@@ -74,4 +78,28 @@ export type DatabaseDiscussionMessage = InferSelectModel<
 >;
 export type NewDatabaseDiscussionMessage = InferInsertModel<
   typeof discussionMessages
+>;
+
+export type DatabaseAssessment = InferSelectModel<typeof assessments>;
+export type NewDatabaseAssessment = InferInsertModel<typeof assessments>;
+
+export type DatabaseAssessmentQuestion = InferSelectModel<
+  typeof assessmentQuestions
+>;
+export type NewDatabaseAssessmentQuestion = InferInsertModel<
+  typeof assessmentQuestions
+>;
+
+export type DatabaseAssessmentAttempt = InferSelectModel<
+  typeof assessmentAttempts
+>;
+export type NewDatabaseAssessmentAttempt = InferInsertModel<
+  typeof assessmentAttempts
+>;
+
+export type DatabaseAssessmentAnswer = InferSelectModel<
+  typeof assessmentAnswers
+>;
+export type NewDatabaseAssessmentAnswer = InferInsertModel<
+  typeof assessmentAnswers
 >;

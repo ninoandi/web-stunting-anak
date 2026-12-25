@@ -2,6 +2,7 @@ import "server-only";
 
 import type { MySqlDatabase } from "./shared";
 import { MySqlAIRepository } from "./ai.repository";
+import { MySqlAssessmentRepository } from "./assessments.repository";
 import { MySqlLecturerStudentAssignmentRepository } from "./assignments.repository";
 import { MySqlCaseStudyRepository } from "./case-studies.repository";
 import { MySqlChildRepository } from "./children.repository";
@@ -22,6 +23,7 @@ export function createMysqlRepositories(database: MySqlDatabase) {
     learningMaterials: new MySqlLearningMaterialRepository(database),
     caseStudies: new MySqlCaseStudyRepository(database),
     discussions: new MySqlDiscussionRepository(database),
+    assessments: new MySqlAssessmentRepository(database),
   };
 }
 

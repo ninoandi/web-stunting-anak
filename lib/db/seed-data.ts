@@ -10,6 +10,10 @@ import {
   resolveMaterialSlug,
   resolveUserReference,
 } from "@/lib/migrations/identity-mapping";
+import {
+  initialAssessmentAttempts,
+  initialAssessments,
+} from "@/lib/mock-data/assessments";
 import { caseStudies as mockCaseStudies } from "@/lib/mock-data/case-studies";
 import { childProfiles as mockChildProfiles } from "@/lib/mock-data/children";
 import {
@@ -21,6 +25,10 @@ import { screeningReviews as mockScreeningReviews } from "@/lib/mock-data/screen
 import { screeningRecords as mockScreeningRecords } from "@/lib/mock-data/screenings";
 import { mockUsersByRole } from "@/lib/mock-data/users";
 import type {
+  NewDatabaseAssessment,
+  NewDatabaseAssessmentAnswer,
+  NewDatabaseAssessmentAttempt,
+  NewDatabaseAssessmentQuestion,
   NewDatabaseCaseStudy,
   NewDatabaseChild,
   NewDatabaseDiscussionMessage,
@@ -103,6 +111,32 @@ export async function buildInitialSeedData(
       id: DatabaseUuid;
       createdAt: Date;
       updatedAt: Date;
+    }
+  >;
+  assessments: Array<
+    NewDatabaseAssessment & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
+    }
+  >;
+  assessmentQuestions: Array<
+    NewDatabaseAssessmentQuestion & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
+    }
+  >;
+  assessmentAttempts: Array<
+    NewDatabaseAssessmentAttempt & {
+      id: DatabaseUuid;
+      submittedAt: Date;
+      createdAt: Date;
+    }
+  >;
+  assessmentAnswers: Array<
+    NewDatabaseAssessmentAnswer & {
+      id: DatabaseUuid;
     }
   >;
 }> {
@@ -316,6 +350,151 @@ export async function buildInitialSeedData(
     };
   });
 
+  const assessmentBySeedKey = new Map<
+    string,
+    {
+      id: DatabaseUuid;
+      passingScore: number;
+      questions: Array<{
+        seedKey: string;
+        id: DatabaseUuid;
+        correctOption: "A" | "B" | "C" | "D";
+      }>;
+    }
+  >();
+
+  const assessments: Array<
+    NewDatabaseAssessment & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
+    }
+  > = [];
+  const assessmentQuestions: Array<
+    NewDatabaseAssessmentQuestion & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
+    }
+  > = [];
+
+  for (const quiz of initialAssessments) {
+    const assessmentId = deterministicUuid(
+      `stuntedu:assessment:${quiz.seedKey}`,
+    );
+    const createdAt = new Date(quiz.createdAtIso);
+    const updatedAt = new Date(quiz.updatedAtIso);
+
+    assessments.push({
+      id: assessmentId,
+      title: quiz.title,
+      description: quiz.description,
+      category: quiz.category,
+      durationMinutes: quiz.durationMinutes,
+      passingScore: quiz.passingScore,
+      status: quiz.status,
+      createdBy: mockUsersByRole[quiz.creatorRole].id,
+      createdAt,
+      updatedAt,
+    });
+
+    const mappedQuestions: Array<{
+      seedKey: string;
+      id: DatabaseUuid;
+      correctOption: "A" | "B" | "C" | "D";
+    }> = [];
+
+    for (const q of quiz.questions) {
+      const questionId = deterministicUuid(
+        `stuntedu:assessment-question:${quiz.seedKey}:${q.seedKey}`,
+      );
+      assessmentQuestions.push({
+        id: questionId,
+        assessmentId,
+        orderIndex: q.orderIndex,
+        questionText: q.questionText,
+        optionA: q.optionA,
+        optionB: q.optionB,
+        optionC: q.optionC,
+        optionD: q.optionD,
+        correctOption: q.correctOption,
+        explanation: q.explanation,
+        createdAt,
+        updatedAt,
+      });
+      mappedQuestions.push({
+        seedKey: q.seedKey,
+        id: questionId,
+        correctOption: q.correctOption,
+      });
+    }
+
+    assessmentBySeedKey.set(quiz.seedKey, {
+      id: assessmentId,
+      passingScore: quiz.passingScore,
+      questions: mappedQuestions,
+    });
+  }
+
+  const assessmentAttempts: Array<
+    NewDatabaseAssessmentAttempt & {
+      id: DatabaseUuid;
+      submittedAt: Date;
+      createdAt: Date;
+    }
+  > = [];
+  const assessmentAnswers: Array<
+    NewDatabaseAssessmentAnswer & {
+      id: DatabaseUuid;
+    }
+  > = [];
+
+  for (const att of initialAssessmentAttempts) {
+    const targetQuiz = assessmentBySeedKey.get(att.assessmentSeedKey);
+    if (!targetQuiz) {
+      throw new Error(`Missing assessment seed key ${att.assessmentSeedKey}`);
+    }
+
+    const attemptId = deterministicUuid(
+      `stuntedu:assessment-attempt:${att.seedKey}`,
+    );
+    const submittedAt = new Date(att.submittedAtIso);
+    let correctCount = 0;
+
+    for (const q of targetQuiz.questions) {
+      const selectedOption = att.selectedByQuestionSeedKey[q.seedKey] ?? "A";
+      const isCorrect = selectedOption === q.correctOption;
+      if (isCorrect) {
+        correctCount += 1;
+      }
+      assessmentAnswers.push({
+        id: deterministicUuid(
+          `stuntedu:assessment-answer:${att.seedKey}:${q.seedKey}`,
+        ),
+        attemptId,
+        questionId: q.id,
+        selectedOption,
+        isCorrect,
+      });
+    }
+
+    const totalQuestions = targetQuiz.questions.length;
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    const passed = score >= targetQuiz.passingScore;
+
+    assessmentAttempts.push({
+      id: attemptId,
+      assessmentId: targetQuiz.id,
+      studentId: mockUsersByRole[att.studentRole].id,
+      score,
+      correctCount,
+      totalQuestions,
+      passed,
+      submittedAt,
+      createdAt: submittedAt,
+    });
+  }
+
   return {
     users,
     assignments,
@@ -326,5 +505,9 @@ export async function buildInitialSeedData(
     caseStudies,
     discussionRooms,
     discussionMessages,
+    assessments,
+    assessmentQuestions,
+    assessmentAttempts,
+    assessmentAnswers,
   };
 }

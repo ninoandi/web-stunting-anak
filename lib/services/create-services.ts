@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import type { MySqlDatabase } from "@/lib/repositories/mysql/shared";
 import { createMysqlRepositories } from "@/lib/repositories/mysql";
 import { AIService } from "./ai.service";
+import { AssessmentsService } from "./assessments.service";
 import { AuthService } from "./auth.service";
 import { CaseStudiesService } from "./case-studies.service";
 import { ChildrenService } from "./children.service";
@@ -56,6 +57,11 @@ export function createServices(database: MySqlDatabase = db) {
     discussions: new DiscussionsService(
       repositories.discussions,
       repositories.users,
+    ),
+    assessments: new AssessmentsService(
+      repositories.assessments,
+      repositories.users,
+      repositories.assignments,
     ),
   };
 }

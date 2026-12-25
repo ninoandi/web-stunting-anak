@@ -43,6 +43,17 @@ test("admin can access admin and shared routes, and is redirected from other rol
   assert.deepEqual(resolveRouteAccess("/discussion-room", "admin"), {
     action: "allow",
   });
+  assert.deepEqual(resolveRouteAccess("/learning-assessment", "admin"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/assessment-management", "admin"), {
+    action: "redirect",
+    destination: "/admin",
+  });
+  assert.deepEqual(resolveRouteAccess("/student-evaluation", "admin"), {
+    action: "redirect",
+    destination: "/admin",
+  });
   assert.deepEqual(resolveRouteAccess("/dosen", "admin"), {
     action: "redirect",
     destination: "/admin",
@@ -70,6 +81,20 @@ test("dosen can access dosen routes, shared routes, and screening detail subrout
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion", "dosen"), {
+    action: "redirect",
+    destination: "/dosen",
+  });
+  assert.deepEqual(resolveRouteAccess("/assessment-management", "dosen"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/student-evaluation", "dosen"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/learning-assessment", "dosen"), {
+    action: "redirect",
+    destination: "/dosen",
+  });
+  assert.deepEqual(resolveRouteAccess("/my-assessment", "dosen"), {
     action: "redirect",
     destination: "/dosen",
   });
@@ -125,6 +150,22 @@ test("mahasiswa can access mahasiswa routes, shared routes, and stunting screeni
   });
   assert.deepEqual(resolveRouteAccess("/my-assessment", "mahasiswa"), {
     action: "allow",
+  });
+  assert.deepEqual(
+    resolveRouteAccess("/my-assessment/quiz-001", "mahasiswa"),
+    { action: "allow" },
+  );
+  assert.deepEqual(resolveRouteAccess("/assessment-management", "mahasiswa"), {
+    action: "redirect",
+    destination: "/mahasiswa",
+  });
+  assert.deepEqual(resolveRouteAccess("/student-evaluation", "mahasiswa"), {
+    action: "redirect",
+    destination: "/mahasiswa",
+  });
+  assert.deepEqual(resolveRouteAccess("/learning-assessment", "mahasiswa"), {
+    action: "redirect",
+    destination: "/mahasiswa",
   });
   assert.deepEqual(resolveRouteAccess("/screening-monitoring", "mahasiswa"), {
     action: "redirect",

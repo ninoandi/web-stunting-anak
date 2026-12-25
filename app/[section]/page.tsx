@@ -15,6 +15,10 @@ const DEDICATED_ROUTE_SECTIONS = new Set([
   "screening-monitoring",
   "discussion",
   "discussion-room",
+  "learning-assessment",
+  "assessment-management",
+  "student-evaluation",
+  "my-assessment",
 ]);
 
 export function generateStaticParams() {

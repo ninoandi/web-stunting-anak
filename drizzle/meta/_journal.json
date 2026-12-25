@@ -36,6 +36,13 @@
       "when": 1798184777606,
       "tag": "0004_chubby_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1798192355217,
+      "tag": "0005_melted_millenium_guard",
+      "breakpoints": true
     }
   ]
 }

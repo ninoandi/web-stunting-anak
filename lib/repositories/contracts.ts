@@ -1,6 +1,10 @@
 import type {
   DatabaseAIConversation,
   DatabaseAIMessage,
+  DatabaseAssessment,
+  DatabaseAssessmentAnswer,
+  DatabaseAssessmentAttempt,
+  DatabaseAssessmentQuestion,
   DatabaseCaseStudy,
   DatabaseChild,
   DatabaseDiscussionMessage,
@@ -157,6 +161,48 @@ export type DiscussionRoomMessageSummary = {
 export type NewDiscussionMessage = Omit<
   DatabaseDiscussionMessage,
   "id" | "createdAt" | "updatedAt"
+>;
+
+export type NewAssessment = Omit<
+  DatabaseAssessment,
+  "id" | "createdAt" | "updatedAt"
+>;
+export type AssessmentUpdate = Partial<
+  Omit<NewAssessment, "createdBy">
+>;
+export type AssessmentFilters = {
+  category?: DatabaseAssessment["category"];
+  status?: DatabaseAssessment["status"];
+  createdBy?: DatabaseUuid;
+  search?: string;
+  requireQuestions?: boolean;
+};
+export type AssessmentMetadataSummary = {
+  questionCount: number;
+  attemptCount: number;
+};
+
+export type NewAssessmentQuestion = Omit<
+  DatabaseAssessmentQuestion,
+  "id" | "createdAt" | "updatedAt"
+>;
+export type AssessmentQuestionUpdate = Partial<
+  Omit<NewAssessmentQuestion, "assessmentId">
+>;
+
+export type AssessmentAttemptFilters = {
+  assessmentId?: DatabaseUuid;
+  studentId?: DatabaseUuid;
+  studentIds?: readonly DatabaseUuid[];
+  passed?: boolean;
+};
+export type NewAssessmentAttemptInput = Omit<
+  DatabaseAssessmentAttempt,
+  "id" | "submittedAt" | "createdAt"
+>;
+export type NewAssessmentAnswerInput = Omit<
+  DatabaseAssessmentAnswer,
+  "id" | "attemptId"
 >;
 
 export interface UserRepository {
@@ -377,4 +423,56 @@ export interface DiscussionRepository {
     input: NewDiscussionMessage,
   ): Promise<DatabaseDiscussionMessage>;
   deleteMessage(id: DatabaseUuid): Promise<boolean>;
+}
+
+export interface AssessmentRepository {
+  findById(id: DatabaseUuid): Promise<DatabaseAssessment | undefined>;
+  findByIds(ids: readonly DatabaseUuid[]): Promise<DatabaseAssessment[]>;
+  list(
+    filters: AssessmentFilters,
+    page: PageRequest,
+  ): Promise<PageResult<DatabaseAssessment>>;
+  getMetadataSummaries(
+    assessmentIds: readonly DatabaseUuid[],
+  ): Promise<Record<string, AssessmentMetadataSummary>>;
+  create(input: NewAssessment): Promise<DatabaseAssessment>;
+  update(
+    id: DatabaseUuid,
+    input: AssessmentUpdate,
+  ): Promise<DatabaseAssessment | undefined>;
+  delete(id: DatabaseUuid): Promise<boolean>;
+
+  findQuestionById(
+    id: DatabaseUuid,
+  ): Promise<DatabaseAssessmentQuestion | undefined>;
+  listQuestionsByAssessment(
+    assessmentId: DatabaseUuid,
+  ): Promise<DatabaseAssessmentQuestion[]>;
+  countQuestionsByAssessment(assessmentId: DatabaseUuid): Promise<number>;
+  createQuestion(
+    input: NewAssessmentQuestion,
+  ): Promise<DatabaseAssessmentQuestion>;
+  updateQuestion(
+    id: DatabaseUuid,
+    input: AssessmentQuestionUpdate,
+  ): Promise<DatabaseAssessmentQuestion | undefined>;
+  deleteQuestion(id: DatabaseUuid): Promise<boolean>;
+
+  findAttemptById(
+    id: DatabaseUuid,
+  ): Promise<DatabaseAssessmentAttempt | undefined>;
+  listAttempts(
+    filters: AssessmentAttemptFilters,
+    page: PageRequest,
+  ): Promise<PageResult<DatabaseAssessmentAttempt>>;
+  listAnswersByAttempt(
+    attemptId: DatabaseUuid,
+  ): Promise<DatabaseAssessmentAnswer[]>;
+  createAttemptWithAnswers(
+    attempt: NewAssessmentAttemptInput,
+    answers: readonly NewAssessmentAnswerInput[],
+  ): Promise<{
+    attempt: DatabaseAssessmentAttempt;
+    answers: DatabaseAssessmentAnswer[];
+  }>;
 }

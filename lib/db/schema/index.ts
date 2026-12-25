@@ -1,4 +1,5 @@
 export * from "./ai";
+export * from "./assessments";
 export * from "./children";
 export * from "./discussions";
 export * from "./learning";
