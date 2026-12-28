@@ -1,0 +1,1 @@
+ALTER TABLE `ai_conversations` ADD `context_summary` text NOT NULL;
