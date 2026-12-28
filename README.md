@@ -16,7 +16,7 @@
 | 4 | **Stunting Screening & Review Dosen** | `/stunting-screening`, `/screening-monitoring` | **Aktif (MySQL)** | Pencatatan profil anak anonim dan antropometri oleh mahasiswa, grafik riwayat pertumbuhan, diskusi simulasi AI tersimpan di MySQL, dan sinkronisasi status review dosen. |
 | 5 | **Critical Reflection & Discussion** | `/discussion-room`, `/discussion` | **Aktif (MySQL)** | Chat grup kolaboratif antara Mahasiswa, Dosen, dan Admin dengan kategori refleksi/evaluasi survei, fitur kunci diskusi, moderasi pesan, dan polling otomatis tiap 5 detik. |
 | 6 | **Learning Assessment** | `/my-assessment`, `/assessment-management`, `/student-evaluation`, `/learning-assessment` | **Aktif (MySQL)** | Kelola kuis dan soal pilihan ganda (tanpa kebocoran kunci jawaban ke browser sebelum submit), penilaian otomatis di server, pembahasan tiap soal, serta rekap nilai mahasiswa. |
-| 7 | **Family Empowerment** | `/family-empowerment` | **Menunggu Arahan** | Halaman placeholder terproteksi peran, menunggu spesifikasi dan arahan pengembangan lanjutan. |
+| 7 | **Family Empowerment** | `/family-empowerment` | **Aktif (MySQL)** | Panduan praktis edukasi orang tua, rencana pendampingan keluarga terhubung profil anak hasil skrining, checklist 5 pilar sehat keluarga, dan lembar cetak edukasi keluarga. |
 
 ---
 
@@ -103,7 +103,7 @@ Konfigurasi `docker-compose.yml` sudah menyediakan container `app` (Next.js) dan
 
 ## Akun Awal Hasil Seeder (`npm run db:seed`)
 
-Seeder bersifat **idempotent** (aman dijalankan berulang kali tanpa menggandakan data) dan menyiapkan 3 akun awal, relasi dosen pembimbing ke mahasiswa, 12 materi pembelajaran, 10 studi kasus, 8 profil anak beserta 4 catatan skrining dan 2 review akademik, 3 ruang diskusi aktif, serta 2 kuis evaluasi terbit.
+Seeder bersifat **idempotent** (aman dijalankan berulang kali tanpa menggandakan data) dan menyiapkan 3 akun awal, relasi dosen pembimbing ke mahasiswa, 12 materi pembelajaran, 10 studi kasus, 8 profil anak beserta 4 catatan skrining dan 2 review akademik, 3 ruang diskusi aktif, 4 panduan keluarga beserta 2 rencana pendampingan keluarga, serta 2 kuis evaluasi terbit.
 
 | Peran | Nama Akun | Email Login | Catatan Relasi |
 | :--- | :--- | :--- | :--- |

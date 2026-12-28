@@ -20,6 +20,10 @@ import {
   initialDiscussionMessages,
   initialDiscussionRooms,
 } from "@/lib/mock-data/discussions";
+import {
+  initialFamilyEmpowermentPlans,
+  initialFamilyGuides,
+} from "@/lib/mock-data/family-empowerment";
 import { learningMaterials as mockLearningMaterials } from "@/lib/mock-data/materials";
 import { screeningReviews as mockScreeningReviews } from "@/lib/mock-data/screening-reviews";
 import { screeningRecords as mockScreeningRecords } from "@/lib/mock-data/screenings";
@@ -33,6 +37,8 @@ import type {
   NewDatabaseChild,
   NewDatabaseDiscussionMessage,
   NewDatabaseDiscussionRoom,
+  NewDatabaseFamilyEmpowermentPlan,
+  NewDatabaseFamilyGuide,
   NewDatabaseLearningMaterial,
   NewDatabaseLecturerStudentAssignment,
   NewDatabaseScreeningRecord,
@@ -137,6 +143,20 @@ export async function buildInitialSeedData(
   assessmentAnswers: Array<
     NewDatabaseAssessmentAnswer & {
       id: DatabaseUuid;
+    }
+  >;
+  familyGuides: Array<
+    NewDatabaseFamilyGuide & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
+    }
+  >;
+  familyEmpowermentPlans: Array<
+    NewDatabaseFamilyEmpowermentPlan & {
+      id: DatabaseUuid;
+      createdAt: Date;
+      updatedAt: Date;
     }
   >;
 }> {
@@ -495,6 +515,45 @@ export async function buildInitialSeedData(
     });
   }
 
+  const familyGuides = initialFamilyGuides.map((guide) => ({
+    id: deterministicUuid(`stuntedu:family-guide:${guide.seedKey}`),
+    title: guide.title,
+    category: guide.category,
+    targetAudience: guide.targetAudience,
+    summary: guide.summary,
+    actionSteps: guide.actionSteps,
+    createdBy: mockUsersByRole[guide.creatorRole].id,
+    createdAt: new Date(guide.createdAtIso),
+    updatedAt: new Date(guide.updatedAtIso),
+  }));
+
+  const familyEmpowermentPlans = initialFamilyEmpowermentPlans.map((plan) => {
+    const childRes = resolveChildCode(plan.childCode);
+    if (childRes.status !== "mapped") {
+      throw new Error(
+        `Missing child code mapping ${plan.childCode} for family empowerment seed`,
+      );
+    }
+
+    return {
+      id: deterministicUuid(`stuntedu:family-plan:${plan.seedKey}`),
+      childId: childRes.databaseId,
+      studentId: mockUsersByRole[plan.studentRole].id,
+      guardianName: plan.guardianName,
+      checklistAsiMpasi: plan.checklistAsiMpasi,
+      checklistImunisasi: plan.checklistImunisasi,
+      checklistSanitasiAir: plan.checklistSanitasiAir,
+      checklistPhbs: plan.checklistPhbs,
+      checklistPosyandu: plan.checklistPosyandu,
+      actionPlan: plan.actionPlan,
+      familyCommitment: plan.familyCommitment,
+      followUpDate: plan.followUpDate,
+      status: plan.status,
+      createdAt: new Date(plan.createdAtIso),
+      updatedAt: new Date(plan.updatedAtIso),
+    };
+  });
+
   return {
     users,
     assignments,
@@ -509,5 +568,7 @@ export async function buildInitialSeedData(
     assessmentQuestions,
     assessmentAttempts,
     assessmentAnswers,
+    familyGuides,
+    familyEmpowermentPlans,
   };
 }

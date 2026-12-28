@@ -9,6 +9,7 @@ import { AuthService } from "./auth.service";
 import { CaseStudiesService } from "./case-studies.service";
 import { ChildrenService } from "./children.service";
 import { DiscussionsService } from "./discussions.service";
+import { FamilyEmpowermentService } from "./family-empowerment.service";
 import { LearningMaterialsService } from "./learning-materials.service";
 import { ScreeningReviewsService } from "./reviews.service";
 import { ScreeningsService } from "./screenings.service";
@@ -60,6 +61,12 @@ export function createServices(database: MySqlDatabase = db) {
     ),
     assessments: new AssessmentsService(
       repositories.assessments,
+      repositories.users,
+      repositories.assignments,
+    ),
+    familyEmpowerment: new FamilyEmpowermentService(
+      repositories.familyEmpowerment,
+      repositories.children,
       repositories.users,
       repositories.assignments,
     ),

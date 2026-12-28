@@ -12,6 +12,8 @@ import {
   children,
   discussionMessages,
   discussionRooms,
+  familyEmpowermentPlans,
+  familyGuides,
   learningMaterials,
   lecturerStudentAssignments,
   screeningRecords,
@@ -286,6 +288,44 @@ async function runSeed() {
         });
     }
 
+    for (const guide of seedData.familyGuides) {
+      await database
+        .insert(familyGuides)
+        .values(guide)
+        .onDuplicateKeyUpdate({
+          set: {
+            title: guide.title,
+            category: guide.category,
+            targetAudience: guide.targetAudience,
+            summary: guide.summary,
+            actionSteps: guide.actionSteps,
+            createdBy: guide.createdBy,
+          },
+        });
+    }
+
+    for (const plan of seedData.familyEmpowermentPlans) {
+      await database
+        .insert(familyEmpowermentPlans)
+        .values(plan)
+        .onDuplicateKeyUpdate({
+          set: {
+            childId: plan.childId,
+            studentId: plan.studentId,
+            guardianName: plan.guardianName,
+            checklistAsiMpasi: plan.checklistAsiMpasi,
+            checklistImunisasi: plan.checklistImunisasi,
+            checklistSanitasiAir: plan.checklistSanitasiAir,
+            checklistPhbs: plan.checklistPhbs,
+            checklistPosyandu: plan.checklistPosyandu,
+            actionPlan: plan.actionPlan,
+            familyCommitment: plan.familyCommitment,
+            followUpDate: plan.followUpDate,
+            status: plan.status,
+          },
+        });
+    }
+
     console.log("Database seed StuntEdu berhasil dijalankan:");
     for (const account of seedData.users) {
       console.log(`- [${account.role}] ${account.email} (id: ${account.id})`);
@@ -313,6 +353,9 @@ async function runSeed() {
     );
     console.log(
       `- Evaluasi pembelajaran awal tersinkronisasi: ${seedData.assessments.length} kuis (${seedData.assessmentQuestions.length} soal, ${seedData.assessmentAttempts.length} riwayat pengerjaan)`,
+    );
+    console.log(
+      `- Family Empowerment awal tersinkronisasi: ${seedData.familyGuides.length} panduan keluarga, ${seedData.familyEmpowermentPlans.length} rencana pendampingan`,
     );
   } finally {
     await pool.end();
