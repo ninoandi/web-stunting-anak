@@ -17,10 +17,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { adminDashboardData } from "@/lib/mock-data/dashboard";
+import type { AdminDashboardData } from "@/types/dashboard";
 
-export function AdminDashboard() {
-  const { userDistribution, totalUsers } = adminDashboardData;
+export function AdminDashboard({ data }: { data: AdminDashboardData }) {
+  const { userDistribution, totalUsers } = data;
 
   return (
     <div className="space-y-8">
@@ -36,7 +36,7 @@ export function AdminDashboard() {
         title="Dashboard Admin"
       />
 
-      <StatGrid stats={adminDashboardData.stats} />
+      <StatGrid stats={data.stats} />
 
       <section
         aria-label="Analitik penggunaan"
@@ -47,7 +47,7 @@ export function AdminDashboard() {
             description="Perbandingan aktivitas yang tercatat pada platform."
             title="Aktivitas pengguna"
           />
-          <ActivityChart />
+          <ActivityChart chartActivity={data.chartActivity} />
         </Card>
 
         <Card>
@@ -64,7 +64,9 @@ export function AdminDashboard() {
               <span
                 className={group.tone}
                 key={group.label}
-                style={{ width: `${(group.count / totalUsers) * 100}%` }}
+                style={{
+                  width: `${totalUsers > 0 ? (group.count / totalUsers) * 100 : 0}%`,
+                }}
               />
             ))}
           </div>
@@ -88,7 +90,9 @@ export function AdminDashboard() {
                     {new Intl.NumberFormat("id-ID", {
                       maximumFractionDigits: 1,
                       minimumFractionDigits: 1,
-                    }).format((group.count / totalUsers) * 100)}
+                    }).format(
+                      totalUsers > 0 ? (group.count / totalUsers) * 100 : 0,
+                    )}
                     %)
                   </span>
                 </span>
@@ -96,7 +100,7 @@ export function AdminDashboard() {
             ))}
           </ul>
           <p className="mt-5 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
-            Total akun mencakup seluruh role pada data demonstrasi.
+            Distribusi akun dihitung dari data pengguna di database.
           </p>
         </Card>
       </section>
@@ -110,7 +114,7 @@ export function AdminDashboard() {
             description="Perubahan terbaru di area pembelajaran dan pengelolaan."
             title="Aktivitas terbaru"
           />
-          <ActivityFeed items={adminDashboardData.activities} />
+          <ActivityFeed items={data.activities} />
         </Card>
 
         <Card>
@@ -119,7 +123,7 @@ export function AdminDashboard() {
             title="Ringkasan sistem"
           />
           <div className="divide-y divide-border">
-            {adminDashboardData.systemSummary.map((item) => (
+            {data.systemSummary.map((item) => (
               <MetricRow
                 description={item.description}
                 key={item.label}
@@ -135,11 +139,11 @@ export function AdminDashboard() {
             />
             <div>
               <p className="text-sm font-semibold text-foreground">
-                Data demonstrasi
+                Data terkini
               </p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Ringkasan ini berasal dari mock data lokal dan bukan pemantauan
-                sistem produksi.
+                Ringkasan diperbarui berdasarkan data yang tersimpan di
+                database.
               </p>
             </div>
           </div>
@@ -168,7 +172,7 @@ export function AdminDashboard() {
               title="Learning Material"
             />
             <div className="grid gap-3 md:grid-cols-2">
-              {adminDashboardData.latestMaterials.map((item) => (
+              {data.latestMaterials.map((item) => (
                 <ContentLinkCard item={item} key={item.id} />
               ))}
             </div>
@@ -181,7 +185,7 @@ export function AdminDashboard() {
               title="Case Based Learning"
             />
             <div className="grid gap-3 md:grid-cols-2">
-              {adminDashboardData.latestCaseStudies.map((item) => (
+              {data.latestCaseStudies.map((item) => (
                 <ContentLinkCard item={item} key={item.id} />
               ))}
             </div>

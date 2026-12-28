@@ -14,7 +14,7 @@ import {
 import type {
   DashboardActivity,
   DashboardIconKey,
-} from "@/lib/mock-data/dashboard";
+} from "@/types/dashboard";
 
 const activityIcons: Record<DashboardIconKey, LucideIcon> = {
   activity: Activity,
