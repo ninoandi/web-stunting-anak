@@ -10,6 +10,8 @@ import type {
   children,
   discussionMessages,
   discussionRooms,
+  familyEmpowermentPlans,
+  familyGuides,
   learningMaterials,
   lecturerStudentAssignments,
   screeningRecords,
@@ -102,4 +104,14 @@ export type DatabaseAssessmentAnswer = InferSelectModel<
 >;
 export type NewDatabaseAssessmentAnswer = InferInsertModel<
   typeof assessmentAnswers
+>;
+
+export type DatabaseFamilyGuide = InferSelectModel<typeof familyGuides>;
+export type NewDatabaseFamilyGuide = InferInsertModel<typeof familyGuides>;
+
+export type DatabaseFamilyEmpowermentPlan = InferSelectModel<
+  typeof familyEmpowermentPlans
+>;
+export type NewDatabaseFamilyEmpowermentPlan = InferInsertModel<
+  typeof familyEmpowermentPlans
 >;

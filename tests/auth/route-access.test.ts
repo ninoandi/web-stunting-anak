@@ -16,6 +16,10 @@ test("unauthenticated visitors are only allowed on /login and redirected elsewhe
     action: "redirect",
     destination: "/login",
   });
+  assert.deepEqual(resolveRouteAccess("/family-empowerment", null), {
+    action: "redirect",
+    destination: "/login",
+  });
 });
 
 test("admin can access admin and shared routes, and is redirected from other role routes", () => {
@@ -41,6 +45,9 @@ test("admin can access admin and shared routes, and is redirected from other rol
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion-room", "admin"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/family-empowerment", "admin"), {
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/learning-assessment", "admin"), {
@@ -78,6 +85,9 @@ test("dosen can access dosen routes, shared routes, and screening detail subrout
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion-room", "dosen"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/family-empowerment", "dosen"), {
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion", "dosen"), {
@@ -142,6 +152,9 @@ test("mahasiswa can access mahasiswa routes, shared routes, and stunting screeni
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion-room", "mahasiswa"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/family-empowerment", "mahasiswa"), {
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/discussion", "mahasiswa"), {

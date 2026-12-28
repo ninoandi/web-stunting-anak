@@ -2,6 +2,7 @@ export * from "./ai";
 export * from "./assessments";
 export * from "./children";
 export * from "./discussions";
+export * from "./family-empowerment";
 export * from "./learning";
 export * from "./reviews";
 export * from "./screenings";
