@@ -7,6 +7,7 @@ import { MySqlLecturerStudentAssignmentRepository } from "./assignments.reposito
 import { MySqlCaseStudyRepository } from "./case-studies.repository";
 import { MySqlChildRepository } from "./children.repository";
 import { MySqlDiscussionRepository } from "./discussions.repository";
+import { MySqlFamilyEmpowermentRepository } from "./family-empowerment.repository";
 import { MySqlLearningMaterialRepository } from "./learning-materials.repository";
 import { MySqlScreeningReviewRepository } from "./reviews.repository";
 import { MySqlScreeningRepository } from "./screenings.repository";
@@ -24,6 +25,7 @@ export function createMysqlRepositories(database: MySqlDatabase) {
     caseStudies: new MySqlCaseStudyRepository(database),
     discussions: new MySqlDiscussionRepository(database),
     assessments: new MySqlAssessmentRepository(database),
+    familyEmpowerment: new MySqlFamilyEmpowermentRepository(database),
   };
 }
 

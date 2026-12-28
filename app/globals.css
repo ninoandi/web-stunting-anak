@@ -70,3 +70,69 @@ h5,
 h6 {
   font-family: var(--font-plus-jakarta-sans), sans-serif;
 }
+
+a[href],
+button:not(:disabled),
+select:not(:disabled),
+summary,
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body:has([data-family-print-sheet]) {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  body:has([data-family-print-sheet]) aside[aria-label="Navigasi utama"],
+  body:has([data-family-print-sheet]) header.sticky,
+  body:has([data-family-print-sheet]) [data-family-screen-workspace],
+  body:has([data-family-print-sheet]) [data-print-hide] {
+    display: none !important;
+  }
+
+  body:has([data-family-print-sheet]) main {
+    padding: 0 !important;
+  }
+
+  body:has([data-family-print-sheet]) [data-family-print-backdrop] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body:has([data-family-print-sheet]) [data-family-print-dialog] {
+    max-height: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  body:has([data-family-print-sheet]) [data-family-print-scroll] {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+}

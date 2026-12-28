@@ -15,6 +15,7 @@ const DEDICATED_ROUTE_SECTIONS = new Set([
   "screening-monitoring",
   "discussion",
   "discussion-room",
+  "family-empowerment",
   "learning-assessment",
   "assessment-management",
   "student-evaluation",

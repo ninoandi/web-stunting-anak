@@ -9,6 +9,8 @@ import type {
   DatabaseChild,
   DatabaseDiscussionMessage,
   DatabaseDiscussionRoom,
+  DatabaseFamilyEmpowermentPlan,
+  DatabaseFamilyGuide,
   DatabaseLearningMaterial,
   DatabaseScreeningRecord,
   DatabaseScreeningReview,
@@ -204,6 +206,32 @@ export type NewAssessmentAnswerInput = Omit<
   DatabaseAssessmentAnswer,
   "id" | "attemptId"
 >;
+
+export type NewFamilyGuide = Omit<
+  DatabaseFamilyGuide,
+  "id" | "createdAt" | "updatedAt"
+>;
+export type FamilyGuideUpdate = Partial<Omit<NewFamilyGuide, "createdBy">>;
+export type FamilyGuideFilters = {
+  category?: DatabaseFamilyGuide["category"];
+  createdBy?: DatabaseUuid;
+  search?: string;
+};
+
+export type NewFamilyEmpowermentPlan = Omit<
+  DatabaseFamilyEmpowermentPlan,
+  "id" | "createdAt" | "updatedAt"
+>;
+export type FamilyEmpowermentPlanUpdate = Partial<
+  Omit<NewFamilyEmpowermentPlan, "studentId">
+>;
+export type FamilyEmpowermentPlanFilters = {
+  childId?: DatabaseUuid;
+  studentId?: DatabaseUuid;
+  studentIds?: readonly DatabaseUuid[];
+  status?: DatabaseFamilyEmpowermentPlan["status"];
+  search?: string;
+};
 
 export interface UserRepository {
   findById(id: DatabaseUuid): Promise<UserRecord | undefined>;
@@ -475,4 +503,34 @@ export interface AssessmentRepository {
     attempt: DatabaseAssessmentAttempt;
     answers: DatabaseAssessmentAnswer[];
   }>;
+}
+
+export interface FamilyEmpowermentRepository {
+  findGuideById(id: DatabaseUuid): Promise<DatabaseFamilyGuide | undefined>;
+  listGuides(
+    filters: FamilyGuideFilters,
+    page: PageRequest,
+  ): Promise<PageResult<DatabaseFamilyGuide>>;
+  createGuide(input: NewFamilyGuide): Promise<DatabaseFamilyGuide>;
+  updateGuide(
+    id: DatabaseUuid,
+    input: FamilyGuideUpdate,
+  ): Promise<DatabaseFamilyGuide | undefined>;
+  deleteGuide(id: DatabaseUuid): Promise<boolean>;
+
+  findPlanById(
+    id: DatabaseUuid,
+  ): Promise<DatabaseFamilyEmpowermentPlan | undefined>;
+  listPlans(
+    filters: FamilyEmpowermentPlanFilters,
+    page: PageRequest,
+  ): Promise<PageResult<DatabaseFamilyEmpowermentPlan>>;
+  createPlan(
+    input: NewFamilyEmpowermentPlan,
+  ): Promise<DatabaseFamilyEmpowermentPlan>;
+  updatePlan(
+    id: DatabaseUuid,
+    input: FamilyEmpowermentPlanUpdate,
+  ): Promise<DatabaseFamilyEmpowermentPlan | undefined>;
+  deletePlan(id: DatabaseUuid): Promise<boolean>;
 }
