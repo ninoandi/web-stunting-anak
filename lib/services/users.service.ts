@@ -1,6 +1,6 @@
 import "server-only";
 
-import { hashPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import type {
   LecturerStudentAssignmentRepository,
   ManagedUserRecord,
@@ -396,6 +396,41 @@ export class UsersService {
     }
 
     return updated;
+  }
+
+  async updateOwnPassword(
+    actorId: string,
+    input: { currentPassword: string; newPassword: string },
+  ): Promise<void> {
+    const actorIdValue = requireUuid(actorId, "actorId");
+    if (!this.users.findAuthById) {
+      throw new NotFoundError("Pengguna tidak ditemukan.");
+    }
+
+    const actor = await this.users.findAuthById(actorIdValue);
+    if (!actor) {
+      throw new NotFoundError("Pengguna tidak ditemukan.");
+    }
+
+    const currentPassword = validatePassword(
+      input.currentPassword,
+      "Password saat ini",
+    );
+    const newPassword = validatePassword(input.newPassword, "Password baru");
+
+    if (await verifyPassword(currentPassword, actor.passwordHash) === false) {
+      throw new ValidationError("Password saat ini tidak sesuai.");
+    }
+
+    if (currentPassword === newPassword) {
+      throw new ValidationError(
+        "Password baru harus berbeda dari password saat ini.",
+      );
+    }
+
+    await this.users.update(actor.id, {
+      passwordHash: await hashPassword(newPassword),
+    });
   }
 
   async deleteUser(actorId: string, userId: string): Promise<void> {

@@ -68,7 +68,6 @@ function PathnameAwareAppShell({ children }: AppShellProps) {
     setIsMobileNavOpen(false);
     await logout();
     router.replace("/login");
-    router.refresh();
   }
 
   return (
