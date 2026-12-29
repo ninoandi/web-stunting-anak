@@ -20,6 +20,7 @@ const DEDICATED_ROUTE_SECTIONS = new Set([
   "assessment-management",
   "student-evaluation",
   "my-assessment",
+  "pengaturan",
 ]);
 
 export function generateStaticParams() {

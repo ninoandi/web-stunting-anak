@@ -73,7 +73,9 @@ export function Sidebar({
       <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Menu">
         {menuItems.map(({ href, icon: Icon, label }) => {
           const destination = href === "/dashboard" ? `/${user.role}` : href;
-          const isActive = destination === pathname;
+          const isActive =
+            destination === pathname ||
+            pathname.startsWith(`${destination}/`);
 
           return (
             <Link

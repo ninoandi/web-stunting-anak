@@ -485,6 +485,28 @@ test("updateUser updates profile, optionally resets password, blocks self/last-a
   );
 });
 
+test("updateOwnProfile updates only a user's name and email", async () => {
+  const { service } = await createTestFixture();
+
+  const updated = await service.updateOwnProfile(MAHASISWA_ID, {
+    name: "Serenity Putri",
+    email: "SERENITY.PUTRI@example.com",
+  });
+
+  assert.equal(updated.name, "Serenity Putri");
+  assert.equal(updated.email, "serenity.putri@example.com");
+  assert.equal("passwordHash" in updated, false);
+
+  await assert.rejects(
+    () =>
+      service.updateOwnProfile(MAHASISWA_ID, {
+        name: "Serenity Putri",
+        email: "admin@example.com",
+      }),
+    ConflictError,
+  );
+});
+
 test("deleteUser enforces self-delete block, last-admin block, and foreign-key business error", async () => {
   const { service, usersRepo } = await createTestFixture();
 

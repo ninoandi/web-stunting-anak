@@ -360,6 +360,44 @@ export class UsersService {
     return updated;
   }
 
+  async updateOwnProfile(
+    actorId: string,
+    input: { name: string; email: string },
+  ): Promise<ManagedUserRecord> {
+    const actor = await this.access.requireActor(actorId);
+    const name = validateUserName(input.name);
+    const email = validateEmail(input.email);
+    const updatePayload: UserRecordUpdate = { name, email };
+
+    if (email !== actor.email) {
+      const duplicate = await this.users.findByEmail(email);
+      if (duplicate && duplicate.id !== actor.id) {
+        throw new ConflictError(
+          "Alamat email tersebut sudah terdaftar pada akun lain.",
+        );
+      }
+    }
+
+    let updated: ManagedUserRecord | undefined;
+    try {
+      updated = await this.users.update(actor.id, updatePayload);
+    } catch (error) {
+      if (error instanceof DatabaseError && error.databaseKind === "unique") {
+        throw new ConflictError(
+          "Alamat email tersebut sudah terdaftar pada akun lain.",
+        );
+      }
+
+      throw error;
+    }
+
+    if (!updated) {
+      throw new NotFoundError("Pengguna tidak ditemukan.");
+    }
+
+    return updated;
+  }
+
   async deleteUser(actorId: string, userId: string): Promise<void> {
     const actor = await this.access.requireRole(actorId, "admin");
     const targetId = requireUuid(userId, "userId");

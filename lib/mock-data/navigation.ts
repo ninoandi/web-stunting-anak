@@ -72,6 +72,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: BarChart3,
       label: "Student Evaluation",
     },
+    { href: "/pengaturan", icon: Settings, label: "Pengaturan" },
   ],
   mahasiswa: [
     { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -102,6 +103,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
       icon: BarChart3,
       label: "Learning Progress",
     },
+    { href: "/pengaturan", icon: Settings, label: "Pengaturan" },
   ],
 };
 
