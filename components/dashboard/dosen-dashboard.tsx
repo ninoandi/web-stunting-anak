@@ -16,10 +16,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { dosenDashboardData } from "@/lib/mock-data/dashboard";
+import type { DosenDashboardData } from "@/types/dashboard";
 
-export function DosenDashboard() {
-  const evaluationTotal = dosenDashboardData.evaluationSummary.reduce(
+export function DosenDashboard({ data }: { data: DosenDashboardData }) {
+  const evaluationTotal = data.evaluationSummary.reduce(
     (total, result) => total + result.count,
     0,
   );
@@ -38,7 +38,7 @@ export function DosenDashboard() {
         title="Dashboard Dosen"
       />
 
-      <StatGrid stats={dosenDashboardData.stats} />
+      <StatGrid stats={data.stats} />
 
       <section
         aria-label="Pemantauan mahasiswa"
@@ -55,7 +55,7 @@ export function DosenDashboard() {
             Data hanya untuk latihan edukasi dan bukan diagnosis medis.
           </p>
           <ul className="divide-y divide-border">
-            {dosenDashboardData.recentScreenings.map((item) => (
+            {data.recentScreenings.map((item) => (
               <li
                 className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
                 key={item.id}
@@ -84,17 +84,23 @@ export function DosenDashboard() {
             href="/student-evaluation"
             title="Perlu perhatian"
           />
-          <ActivityFeed
-            initialLimit={dosenDashboardData.studentsNeedingAttention.length}
-            items={dosenDashboardData.studentsNeedingAttention.map((item) => ({
-              id: item.id,
-              title: item.name,
-              detail: `${item.group} · ${item.reason}`,
-              time: "Tindak lanjut",
-              icon: "users",
-              href: "/student-evaluation",
-            }))}
-          />
+          {data.studentsNeedingAttention.length > 0 ? (
+            <ActivityFeed
+              initialLimit={data.studentsNeedingAttention.length}
+              items={data.studentsNeedingAttention.map((item) => ({
+                id: item.id,
+                title: item.name,
+                detail: `${item.group} · ${item.reason}`,
+                time: "Tindak lanjut",
+                icon: "users",
+                href: "/student-evaluation",
+              }))}
+            />
+          ) : (
+            <p className="rounded-xl bg-muted-background p-4 text-sm text-muted-foreground">
+              Tidak ada catatan skrining yang menunggu tindak lanjut.
+            </p>
+          )}
           <div className="mt-5 flex items-start gap-3 rounded-xl bg-amber-50 p-4">
             <span className="mt-0.5 size-2 shrink-0 rounded-full bg-amber-500" />
             <p className="text-xs leading-5 text-amber-900">
@@ -118,28 +124,33 @@ export function DosenDashboard() {
           />
           <DiscussionList
             href="/discussion-room"
-            items={dosenDashboardData.discussions}
+            items={data.discussions}
           />
         </Card>
 
         <Card>
           <SectionHeading
             actionLabel="Lihat evaluasi"
-            description="Rekap progres evaluasi mahasiswa."
+            description="Jumlah percobaan evaluasi mahasiswa bimbingan."
             href="/student-evaluation"
             title="Rekap evaluasi mahasiswa"
           />
           <div className="space-y-5">
-            {dosenDashboardData.evaluationSummary.map((item) => (
+            {data.evaluationSummary.map((item) => (
               <ProgressBar
                 key={item.label}
                 label={`${item.label} · ${item.count}`}
-                percent={Math.round((item.count / evaluationTotal) * 100)}
+                percent={
+                  evaluationTotal > 0
+                    ? Math.round((item.count / evaluationTotal) * 100)
+                    : 0
+                }
               />
             ))}
           </div>
           <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">
-            Rekap merupakan data fiktif untuk demonstrasi dashboard.
+            Rekap dihitung dari hasil evaluasi mahasiswa bimbingan yang
+            tersimpan.
           </p>
         </Card>
       </section>
@@ -152,7 +163,7 @@ export function DosenDashboard() {
           title="Materi pembelajaran terbaru"
         />
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {dosenDashboardData.latestMaterials.map((item) => (
+          {data.latestMaterials.map((item) => (
             <ContentLinkCard item={item} key={item.id} />
           ))}
         </div>

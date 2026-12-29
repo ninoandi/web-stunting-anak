@@ -16,7 +16,7 @@ import type {
   DashboardContent,
   DashboardIconKey,
   DashboardStatistic,
-} from "@/lib/mock-data/dashboard";
+} from "@/types/dashboard";
 
 const statIcons: Record<DashboardIconKey, LucideIcon> = {
   activity: Activity,
@@ -135,7 +135,7 @@ export function DiscussionList({
   items: {
     author: string;
     id: string;
-    replies: number;
+    messageCount: number;
     time: string;
     title: string;
   }[];
@@ -157,7 +157,7 @@ export function DiscussionList({
             </span>
           </span>
           <span className="shrink-0 rounded-full bg-muted-background px-2.5 py-1 text-xs font-medium text-neutral">
-            {item.replies} balasan
+            {item.messageCount} pesan
           </span>
         </Link>
       ))}

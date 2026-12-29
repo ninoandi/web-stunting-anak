@@ -1,30 +1,30 @@
 import { Inter } from "next/font/google";
-import type { ComponentType } from "react";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { DosenDashboard } from "@/components/dashboard/dosen-dashboard";
 import { MahasiswaDashboard } from "@/components/dashboard/mahasiswa-dashboard";
-import type { UserRole } from "@/types/user";
+import { loadRoleDashboardData } from "@/lib/services/dashboard-data";
+import type { SessionUser } from "@/types/user";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 });
 
-const dashboardByRole: Record<UserRole, ComponentType> = {
-  admin: AdminDashboard,
-  dosen: DosenDashboard,
-  mahasiswa: MahasiswaDashboard,
-};
-
-export function RoleDashboardPage({ role }: { role: UserRole }) {
-  const Dashboard = dashboardByRole[role];
+export async function RoleDashboardPage({ actor }: { actor: SessionUser }) {
+  const dashboard = await loadRoleDashboardData(actor);
 
   return (
     <div
       className={`${inter.variable} min-h-full`}
       style={{ fontFamily: "var(--font-inter), sans-serif" }}
     >
-      <Dashboard />
+      {dashboard.role === "admin" ? (
+        <AdminDashboard data={dashboard.data} />
+      ) : dashboard.role === "dosen" ? (
+        <DosenDashboard data={dashboard.data} />
+      ) : (
+        <MahasiswaDashboard data={dashboard.data} />
+      )}
     </div>
   );
 }

@@ -56,6 +56,27 @@ export type UserRoleSummary = {
   mahasiswa: number;
 };
 
+export type DashboardAssessmentOutcomeCounts = {
+  passed: number;
+  notPassed: number;
+};
+
+export type DashboardDailyActivityCount = {
+  date: string;
+  count: number;
+};
+
+export interface DashboardRepository {
+  listRecentMaterials(limit: number): Promise<DatabaseLearningMaterial[]>;
+  listRecentPublishedCases(limit: number): Promise<DatabaseCaseStudy[]>;
+  countAssessmentOutcomes(
+    studentIds: readonly DatabaseUuid[],
+  ): Promise<DashboardAssessmentOutcomeCounts>;
+  listDailyActivityCounts(
+    since: Date,
+  ): Promise<DashboardDailyActivityCount[]>;
+}
+
 export type NewChildRecord = Omit<
   DatabaseChild,
   "id" | "createdAt" | "updatedAt"

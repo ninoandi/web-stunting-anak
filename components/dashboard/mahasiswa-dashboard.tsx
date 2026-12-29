@@ -17,10 +17,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { mahasiswaDashboardData } from "@/lib/mock-data/dashboard";
+import type { MahasiswaDashboardData } from "@/types/dashboard";
 
-export function MahasiswaDashboard() {
-  const progress = mahasiswaDashboardData.progress;
+export function MahasiswaDashboard({
+  data,
+}: {
+  data: MahasiswaDashboardData;
+}) {
+  const progress = data.progress;
 
   return (
     <div className="space-y-8">
@@ -31,27 +35,27 @@ export function MahasiswaDashboard() {
             Lanjutkan belajar
           </DashboardActionLink>
         }
-        description="Lihat perkembangan belajar dan temukan aktivitas berikutnya."
+        description="Pantau hasil evaluasi dan temukan aktivitas belajar berikutnya."
         eyebrow="Ruang belajar"
         title="Dashboard Mahasiswa"
       />
 
-      <StatGrid stats={mahasiswaDashboardData.stats} />
+      <StatGrid stats={data.stats} />
 
       <Card className="overflow-hidden bg-gradient-to-br from-primary/5 via-card to-secondary/5">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.8fr)] lg:items-center">
           <div>
-            <Badge tone="primary">Perjalanan belajar</Badge>
+            <Badge tone="primary">Evaluasi pembelajaran</Badge>
             <h2 className="mt-3 font-heading text-xl font-bold text-foreground">
-              Sedikit lagi menuju target pembelajaran
+              Pantau progres evaluasi Anda
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Lanjutkan topik berikutnya dan gunakan materi serta diskusi untuk
-              memperdalam pemahaman.
+              Progres dihitung dari evaluasi terbit yang sudah pernah Anda
+              kerjakan.
             </p>
             <div className="mt-6">
               <ProgressBar
-                label={`${progress.completed} dari ${progress.total} topik selesai`}
+                label={`${progress.completed} dari ${progress.total} evaluasi dikerjakan`}
                 percent={progress.percent}
               />
             </div>
@@ -59,17 +63,17 @@ export function MahasiswaDashboard() {
           <div className="rounded-2xl border border-border bg-card/80 p-5">
             <div className="flex items-start gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
-                <BookOpen aria-hidden="true" className="size-5" />
+                <ClipboardCheck aria-hidden="true" className="size-5" />
               </span>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
-                  Topik selanjutnya
+                  Evaluasi berikutnya
                 </p>
                 <p className="mt-1 font-semibold text-foreground">
                   {progress.nextTopic}
                 </p>
-                <DashboardActionLink href="/learning-material">
-                  Mulai belajar
+                <DashboardActionLink href="/my-assessment">
+                  Buka evaluasi
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </DashboardActionLink>
               </div>
@@ -85,12 +89,12 @@ export function MahasiswaDashboard() {
         <Card>
           <SectionHeading
             actionLabel="Semua materi"
-            description="Lanjutkan dari materi yang baru diperbarui."
+            description="Materi yang baru diterbitkan atau diperbarui."
             href="/learning-material"
             title="Materi pembelajaran terbaru"
           />
           <div className="grid gap-3 md:grid-cols-2">
-            {mahasiswaDashboardData.latestMaterials.map((item) => (
+            {data.latestMaterials.map((item) => (
               <ContentLinkCard item={item} key={item.id} />
             ))}
           </div>
@@ -104,7 +108,7 @@ export function MahasiswaDashboard() {
             title="Studi kasus direkomendasikan"
           />
           <div className="grid gap-3 md:grid-cols-2">
-            {mahasiswaDashboardData.recommendedCases.map((item) => (
+            {data.recommendedCases.map((item) => (
               <ContentLinkCard item={item} key={item.id} />
             ))}
           </div>
@@ -118,12 +122,12 @@ export function MahasiswaDashboard() {
         <Card>
           <SectionHeading
             actionLabel="Buka My Assessment"
-            description="Selesaikan evaluasi sesuai jadwal pembelajaran."
+            description="Evaluasi terbit yang belum pernah Anda kerjakan."
             href="/my-assessment"
             title="Evaluasi belum dikerjakan"
           />
           <ul className="space-y-3">
-            {mahasiswaDashboardData.pendingAssessments.map((assessment) => (
+            {data.pendingAssessments.map((assessment) => (
               <li key={assessment.id}>
                 <Link
                   className="group flex items-start gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -140,7 +144,7 @@ export function MahasiswaDashboard() {
                       {assessment.title}
                     </span>
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {assessment.dueDate} · {assessment.questionCount} soal
+                      {assessment.detail}
                     </span>
                   </span>
                   <ArrowRight
@@ -151,6 +155,11 @@ export function MahasiswaDashboard() {
               </li>
             ))}
           </ul>
+          {data.pendingAssessments.length === 0 ? (
+            <p className="rounded-xl bg-muted-background p-4 text-sm text-muted-foreground">
+              Tidak ada evaluasi tertunda saat ini.
+            </p>
+          ) : null}
         </Card>
 
         <Card>
@@ -162,7 +171,7 @@ export function MahasiswaDashboard() {
           />
           <DiscussionList
             href="/discussion-room"
-            items={mahasiswaDashboardData.recentDiscussions}
+            items={data.recentDiscussions}
           />
           <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted-background p-3.5">
             <MessageCircle
@@ -187,19 +196,19 @@ export function MahasiswaDashboard() {
           />
           <ActivityFeed
             initialLimit={3}
-            items={mahasiswaDashboardData.activities}
+            items={data.activities}
           />
         </Card>
 
         <Card>
           <SectionHeading
             actionLabel="Mulai skrining"
-            description="Riwayat latihan yang tersimpan di data demo."
+            description="Riwayat skrining edukatif yang tersimpan di akun Anda."
             href="/stunting-screening"
             title="Aktivitas skrining"
           />
           <ul className="space-y-4">
-            {mahasiswaDashboardData.screeningHistory.map((item) => (
+            {data.screeningHistory.map((item) => (
               <li className="flex items-start gap-3" key={item.id}>
                 <span className="mt-1 size-2.5 shrink-0 rounded-full bg-tertiary" />
                 <div>

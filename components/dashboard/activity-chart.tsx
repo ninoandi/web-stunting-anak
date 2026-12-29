@@ -2,16 +2,22 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  activityPeriods,
-  adminDashboardData,
-  type ActivityPeriod,
-} from "@/lib/mock-data/dashboard";
+import type { ActivityChartData, ActivityPeriod } from "@/types/dashboard";
 
-export function ActivityChart() {
+const activityPeriods: { id: ActivityPeriod; label: string }[] = [
+  { id: "7hari", label: "7 hari" },
+  { id: "30hari", label: "30 hari" },
+  { id: "90hari", label: "90 hari" },
+];
+
+export function ActivityChart({
+  chartActivity,
+}: {
+  chartActivity: ActivityChartData;
+}) {
   const [period, setPeriod] = useState<ActivityPeriod>("7hari");
-  const entries = adminDashboardData.chartActivity[period];
-  const maxValue = Math.max(...entries.map((entry) => entry.value));
+  const entries = chartActivity[period];
+  const maxValue = Math.max(1, ...entries.map((entry) => entry.value));
   const points = entries.map((entry, index) => {
     const x = 26 + (index * 568) / (entries.length - 1);
     const y = 185 - (entry.value / maxValue) * 145;

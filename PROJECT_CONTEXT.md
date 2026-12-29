@@ -239,14 +239,12 @@ Ask before making major architectural changes.
 
 ### 14. Current Development Phase
 
-PHASE 7B.4.2 – CASE STUDY READ INTEGRATION
+PHASE 7B.4.3 – ROLE DASHBOARD DATABASE READ
 
-Learning Material list and detail pages read from the selected server-side
-source. Database is the default source; `LEARNING_MATERIALS_SOURCE=mock`
-explicitly selects local fixtures. Database failures are shown as errors and
-must never silently fall back to mock data. Search, category/document-type
-filters, and pagination are server-side. The database is not written by the
-module while trusted server authentication is unavailable.
+Role dashboards load live, role-scoped summaries and recent records from MySQL
+on the server. Dashboard reads do not write to the database or fall back to
+mock fixtures. Learning Material and Case Study source selection remains
+documented in their integration boundaries below.
 
 ### 15. Repository & Service Layer Boundaries
 
@@ -266,9 +264,9 @@ module while trusted server authentication is unavailable.
 - `screening_reviews.status` is not aggregated into
   `screening_records.review_status`; a multi-reviewer aggregation rule has not
   been defined.
-- Existing UI providers and mock workflows remain the active data source until
-  a later integration phase establishes a trusted server session and migrates
-  modules individually.
+- UI providers and mock workflows remain active for modules that have not been
+  explicitly integrated with their database-backed services. Dashboards use
+  the trusted server identity and database summaries described below.
 - Demo login credentials belong only in the ignored
   `.env.development.local` file. The development demo password is exposed to
   the local browser by design and is not an authentication security boundary.
@@ -277,8 +275,8 @@ module while trusted server authentication is unavailable.
 ### 16. Learning Material Integration Boundary
 
 - Learning Material reads from MySQL in Phase 7B.4.1. Screening, AI
-  conversations, reviews, dashboards, users, and assignments remain on their
-  existing mock providers.
+  conversations, reviews, users, and assignments use their existing
+  database-backed services.
 - The list and detail routes query the selected source on the server. Slugs
   remain the frontend URL identity; database records use UUIDs internally.
 - Create, update, and delete in the current UI modify only in-memory mock state.
@@ -306,3 +304,14 @@ module while trusted server authentication is unavailable.
 - Create, update, delete, and analysis server actions reject requests while
   trusted server authentication is unavailable. No schema or migration was
   changed for this phase.
+
+### 18. Role Dashboard Integration
+
+- Admin, dosen, and mahasiswa dashboards read statistics, recent content,
+  activity, and assessment/screening records from MySQL on the server.
+- Dosen screening and assessment aggregates are limited to assigned students;
+  mahasiswa screening, assessment, and case-analysis records are limited to
+  the authenticated student identity.
+- Learning progress reflects completed published assessments because the
+  database does not track material reading completion.
+- Database errors are surfaced; dashboards never fall back to mock fixtures.
