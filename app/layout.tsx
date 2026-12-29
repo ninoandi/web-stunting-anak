@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { AppShell, AppShellLoading } from "@/components/layout/app-shell";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 async function AuthenticatedAppShell({ children }: { children: ReactNode }) {
+  await connection();
   const initialUser = await getCurrentUser();
 
   return (

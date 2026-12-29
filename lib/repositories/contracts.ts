@@ -256,6 +256,7 @@ export type FamilyEmpowermentPlanFilters = {
 
 export interface UserRepository {
   findById(id: DatabaseUuid): Promise<UserRecord | undefined>;
+  findAuthById?(id: DatabaseUuid): Promise<UserAuthRecord | undefined>;
   findManagedById(id: DatabaseUuid): Promise<ManagedUserRecord | undefined>;
   findByEmail(email: string): Promise<UserRecord | undefined>;
   findAuthByEmail(email: string): Promise<UserAuthRecord | undefined>;

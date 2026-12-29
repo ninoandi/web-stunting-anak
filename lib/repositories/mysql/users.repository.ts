@@ -58,6 +58,19 @@ export class MySqlUserRepository implements UserRepository {
     return rows[0];
   }
 
+  async findAuthById(
+    id: UserRecord["id"],
+  ): Promise<UserAuthRecord | undefined> {
+    const rows = await executeQuery(
+      this.database
+        .select(userAuthProjection)
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1),
+    );
+    return rows[0];
+  }
+
   async findManagedById(
     id: UserRecord["id"],
   ): Promise<ManagedUserRecord | undefined> {

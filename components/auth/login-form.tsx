@@ -59,7 +59,6 @@ export function LoginForm() {
       }
 
       router.replace(getRoleDashboardPath(result.user.role));
-      router.refresh();
     } catch {
       setFormError(
         "Terjadi gangguan jaringan atau server saat memproses login. Silakan coba kembali.",
