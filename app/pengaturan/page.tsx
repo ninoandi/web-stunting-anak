@@ -2,6 +2,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { requireCurrentUser } from "@/lib/auth/current-user";
 
+export const instant = false;
+
 export default async function ProfileSettingsPage() {
   const user = await requireCurrentUser();
 
