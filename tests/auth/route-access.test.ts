@@ -35,6 +35,9 @@ test("admin can access admin and shared routes, and is redirected from other rol
   assert.deepEqual(resolveRouteAccess("/manajemen-pengguna", "admin"), {
     action: "allow",
   });
+  assert.deepEqual(resolveRouteAccess("/pengaturan", "admin"), {
+    action: "allow",
+  });
   assert.deepEqual(resolveRouteAccess("/learning-material/pengantar-stunting", "admin"), {
     action: "allow",
   });
@@ -81,6 +84,12 @@ test("dosen can access dosen routes, shared routes, and screening detail subrout
     destination: "/dosen",
   });
   assert.deepEqual(resolveRouteAccess("/dosen", "dosen"), { action: "allow" });
+  assert.deepEqual(resolveRouteAccess("/pengaturan", "dosen"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/pengaturan/profile", "dosen"), {
+    action: "allow",
+  });
   assert.deepEqual(resolveRouteAccess("/screening-monitoring", "dosen"), {
     action: "allow",
   });
@@ -143,6 +152,9 @@ test("mahasiswa can access mahasiswa routes, shared routes, and stunting screeni
     destination: "/mahasiswa",
   });
   assert.deepEqual(resolveRouteAccess("/mahasiswa", "mahasiswa"), {
+    action: "allow",
+  });
+  assert.deepEqual(resolveRouteAccess("/pengaturan", "mahasiswa"), {
     action: "allow",
   });
   assert.deepEqual(resolveRouteAccess("/stunting-screening", "mahasiswa"), {

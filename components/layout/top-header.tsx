@@ -118,18 +118,28 @@ export function TopHeader({
 
           {isProfileOpen ? (
             <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-border bg-card p-2 shadow-card">
-              <div className="border-b border-border px-3 py-2">
+              <Link
+                aria-label="Buka pengaturan profil"
+                className="block rounded-xl border-b border-border px-3 py-2 hover:bg-muted-background"
+                href="/pengaturan"
+                onClick={() => setIsProfileOpen(false)}
+              >
                 <p className="truncate text-sm font-semibold text-foreground">
                   {user.name}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   {user.email}
                 </p>
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {user.roleLabel}
-                </p>
-              </div>
-              <div className="border-t border-border pt-1">
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-primary">
+                    {user.roleLabel}
+                  </p>
+                  <span className="text-xs font-medium text-primary">
+                    Kelola profil
+                  </span>
+                </div>
+              </Link>
+              <div className="pt-1">
                 <Button
                   className="w-full justify-start text-rose-700 hover:bg-rose-50"
                   onClick={() => {

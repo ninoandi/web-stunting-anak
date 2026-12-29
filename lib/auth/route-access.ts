@@ -12,7 +12,7 @@ const exactOrPrefixRoles: ReadonlyArray<{
 }> = [
   { prefix: "/admin", roles: ["admin"] },
   { prefix: "/manajemen-pengguna", roles: ["admin"] },
-  { prefix: "/pengaturan", roles: ["admin"] },
+  { prefix: "/pengaturan", roles: allRoles },
   { prefix: "/discussion-room", roles: allRoles },
   { prefix: "/discussion", roles: ["admin"] },
   { prefix: "/learning-assessment", roles: ["admin"] },
